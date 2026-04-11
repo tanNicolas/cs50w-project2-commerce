@@ -3,8 +3,21 @@ from django.db import IntegrityError
 from django.http import HttpResponse, HttpResponseRedirect, HttpRequest
 from django.shortcuts import render
 from django.urls import reverse
+from django import forms
 
-from .models import User
+from .models import User, Category, Auction
+
+
+class NewListingForm(forms.ModelForm):
+    class Meta:
+        model = Auction
+        fields = [
+            "title",
+            "description",
+            "starting_bid",
+            "url_image",
+            "category",
+        ]
 
 
 def index(request: HttpRequest):
@@ -65,3 +78,16 @@ def register(request: HttpRequest):
         return HttpResponseRedirect(reverse("index"))
     else:
         return render(request, "auctions/register.html")
+
+
+def new_listing(request: HttpRequest):
+    if request.method == "GET":
+        return render(request, "auctions/new-listing.html", {"form": NewListingForm()})
+    form = NewListingForm(request.POST)
+    if not form.is_valid():
+        return render(request, "auctions/new-listing.html", {"form": form})
+    # Add user manually
+    listing = form.save(commit=False)
+    listing.user = request.user
+    listing.save()
+    return HttpResponseRedirect(reverse("index"))
