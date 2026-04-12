@@ -5,12 +5,12 @@ from django.shortcuts import render
 from django.urls import reverse
 from django import forms
 
-from .models import User, Category, Auction
+from .models import User, Category, Listing
 
 
 class NewListingForm(forms.ModelForm):
     class Meta:
-        model = Auction
+        model = Listing
         fields = [
             "title",
             "description",
@@ -21,7 +21,12 @@ class NewListingForm(forms.ModelForm):
 
 
 def index(request: HttpRequest):
-    return render(request, "auctions/index.html")
+    listings = Listing.objects.filter(is_active=True).order_by("-created_at")
+    return render(
+        request,
+        "auctions/index.html",
+        {"listings": listings},
+    )
 
 
 def login_view(request: HttpRequest):

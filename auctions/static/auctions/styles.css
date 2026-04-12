@@ -16,3 +16,26 @@ label {
     width: 100px;
     align-self: flex-start;
 }
+
+.listing-div {
+    display: flex;
+    gap: 20px;
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+.image-container {
+    flex: 1;
+}
+
+.info-container {
+    flex: 2;
+}
+
+.image-container img {
+    max-width: 100%;
+    width: 400px;
+    display: block;
+    border-radius: 4px;
+}

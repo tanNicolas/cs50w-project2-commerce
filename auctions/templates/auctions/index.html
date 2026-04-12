@@ -1,7 +1,24 @@
 {% extends "auctions/layout.html" %}
+{% load static %}
 
 {% block body %}
     <h2>Active Listings</h2>
-
-    TODO
+    {% for listing in listings %}
+    <p>
+        <div class="listing-div">
+            <div class="image-container">
+                {% if listing.url_image %}
+                    <img src="{{ listing.url_image }}">
+                {% else %}
+                    <img src="{% static 'auctions/no-image.png' %}">
+                {% endif %}
+            </div>
+            <div class="info-container">
+                <h3>{{ listing.title }}</h3>
+                {{ listing.description }}
+                {{ listing.starting_bid }}
+            </div>
+        </div>
+    </p>
+    {% endfor %}
 {% endblock %}
