@@ -36,6 +36,7 @@ class Listing(models.Model):
         blank=True,
     )
     # From the docs using blank=True and null=True in a string field is disregarded
+    # Here I'm kind of forced to do exactly that
     category = models.ForeignKey(
         Category,
         on_delete=models.CASCADE,

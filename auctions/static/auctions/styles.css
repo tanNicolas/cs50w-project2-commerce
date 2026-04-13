@@ -6,15 +6,28 @@ label {
     font-weight: bold;
 }
 
-#listing-form *:not(button) {
+.flex-container {
     display: flex;
     flex-direction: column;
-    width: auto;
+    border: 1px solid #ddd;
+    padding: 20px;
+    border-radius: 8px;
 }
 
-#listing-form input[name="starting_bid"] {
-    width: 100px;
-    align-self: flex-start;
+label, input {
+  display: block;
+}
+
+#id_title,
+#id_description,
+#id_url_image {
+    width: 100%;
+}
+
+#id_starting_bid,
+#id_category
+{
+    width: 200px;
 }
 
 .listing-div {
@@ -31,11 +44,13 @@ label {
 
 .info-container {
     flex: 2;
+    flex-direction: column;
 }
 
 .image-container img {
     max-width: 100%;
-    width: 400px;
+    width: 450px;
     display: block;
-    border-radius: 4px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
 }
