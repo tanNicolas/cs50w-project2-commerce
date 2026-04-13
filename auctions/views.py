@@ -1,4 +1,5 @@
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
 from django.http import HttpResponse, HttpResponseRedirect, HttpRequest
 from django.shortcuts import render
@@ -85,6 +86,7 @@ def register(request: HttpRequest):
         return render(request, "auctions/register.html")
 
 
+@login_required(login_url="login")
 def new_listing(request: HttpRequest):
     if request.method == "GET":
         return render(request, "auctions/new-listing.html", {"form": NewListingForm()})
@@ -96,3 +98,9 @@ def new_listing(request: HttpRequest):
     listing.user = request.user
     listing.save()
     return HttpResponseRedirect(reverse("index"))
+
+
+@login_required(login_url="login")
+def listing(request: HttpRequest, id: int):
+    listing = Listing.objects.get(pk=id)
+    return render(request, "auctions/listing.html", {"listing": listing})
