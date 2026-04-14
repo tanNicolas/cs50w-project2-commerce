@@ -8,5 +8,6 @@ urlpatterns = [
     path("logout", views.logout_view, name="logout"),
     path("register", views.register, name="register"),
     path("new-listing", views.new_listing, name="new_listing"),
-    path("listing/<int:id>", views.listing, name="listing_details"),
+    path("listing/<int:id>", views.listing_page, name="listing_page"),
+    path("listing/<int:id>/add-comment", views.add_comment, name="add_comment"),
 ]

@@ -1,12 +1,13 @@
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.db import IntegrityError
 from django.http import HttpResponse, HttpResponseRedirect, HttpRequest
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 from django.urls import reverse
 from django import forms
 
-from .models import User, Category, Listing
+from .models import User, Category, Listing, Comment, Bid, Watchlist
 
 
 class NewListingForm(forms.ModelForm):
@@ -19,6 +20,15 @@ class NewListingForm(forms.ModelForm):
             "url_image",
             "category",
         ]
+
+
+class AddCommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ["content"]
+        labels = {
+            "content": ""
+        }  # To not show the "content" label in the comment text input
 
 
 def index(request: HttpRequest):
@@ -94,13 +104,34 @@ def new_listing(request: HttpRequest):
     if not form.is_valid():
         return render(request, "auctions/new-listing.html", {"form": form})
     # Add user manually
-    listing = form.save(commit=False)
-    listing.user = request.user
-    listing.save()
+    Listing.objects.create(user=request.user, **form.cleaned_data)
     return HttpResponseRedirect(reverse("index"))
 
 
-@login_required(login_url="login")
-def listing(request: HttpRequest, id: int):
+def listing_page(request: HttpRequest, id: int):
     listing = Listing.objects.get(pk=id)
-    return render(request, "auctions/listing.html", {"listing": listing})
+    comment_form = AddCommentForm()
+    comments = Comment.objects.filter(listing=listing).order_by("created_at")
+    all_bids = Bid.objects.filter(listing=listing)
+    listing_in_watchlist = Watchlist.objects.filter(user=request.user).filter(listing=listing)
+    return render(
+        request,
+        "auctions/listing-page.html",
+        {
+            "listing": listing,
+            "form": comment_form,
+            "comments": comments,
+            "bids": all_bids,
+            "number_of_bids": len(all_bids),
+            "listing_in_watchlist": listing_in_watchlist
+        },
+    )
+
+
+@require_POST
+def add_comment(request: HttpRequest, id: int):
+    comment_form = AddCommentForm(request.POST)
+    listing = Listing.objects.get(pk=id)
+    content = request.POST.get("content")
+    Comment.objects.create(listing=listing, user=request.user, content=content)
+    return redirect("listing_page", id=id)
