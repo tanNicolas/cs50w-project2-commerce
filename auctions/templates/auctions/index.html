@@ -13,11 +13,17 @@
                 {% endif %}
             </div>
             <div class="info-container">
-                <a href="{% url 'listing_details' id=listing.id %}">
-                    <h3>{{ listing.title }}</h3>
-                </a>
+                {% if user.is_authenticated and listing.user == user %}
+                    <a href="{% url 'listing_page' id=listing.id %}">
+                        <h3>{{ listing.title }} [<strong>YOURS</strong>]</h3>
+                    </a>
+                {% else %}
+                    <a href="{% url 'listing_page' id=listing.id %}">
+                        <h3>{{ listing.title }}</h3>
+                    </a>
+                {% endif %}
                 <p>{{ listing.description }}</p>
-                <p><b>Price:</b> ${{ listing.starting_bid }}</p>
+                <p><strong><h3>Price:</b> ${{ listing.starting_bid }}</h3></strong></p>
                 <p>Published in {{ listing.created_at }}</p>
             </div>
         </div>

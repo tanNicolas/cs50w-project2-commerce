@@ -14,8 +14,9 @@ label {
     border-radius: 8px;
 }
 
-label, input {
-  display: block;
+label,
+input {
+    display: block;
 }
 
 #id_title,
@@ -25,8 +26,7 @@ label, input {
 }
 
 #id_starting_bid,
-#id_category
-{
+#id_category {
     width: 200px;
 }
 
@@ -53,4 +53,8 @@ label, input {
     display: block;
     border-radius: 8px;
     border: 1px solid #ddd;
+}
+
+textarea#id_content {
+    width: 100%;
 }

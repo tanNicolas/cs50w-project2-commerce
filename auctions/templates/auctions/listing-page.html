@@ -1,0 +1,78 @@
+{% extends "auctions/layout.html" %}
+{% load static %}
+{% block title %}
+{{ listing.title }}
+{% endblock %}
+
+{% block body %}
+<h2>>Listing: {{ listing.title }}</h2>
+<div class="listing-div">
+    <div class="image-container">
+        {% if listing.url_image %}
+        <img src="{{ listing.url_image }}">
+        {% else %}
+        <img src="{% static 'auctions/no-image.png' %}">
+        {% endif %}
+    </div>
+    <div class="info-container">
+        <p><h4><b>Description</h4></b></p>
+        <ul>
+            <li>{{ listing.description }}</li>
+            <li>Published in {{ listing.created_at }} by
+            {% if user.is_authentincated and user == request.user %}
+            [YOU]
+            {% else %}
+            [{{ listing.user }}]
+            {% endif %}
+            </li>
+            {% if listing.category %}
+            <li>Category: {{ listing.category }}</li>
+            {% else %}
+            <li>Category: No Category</li>
+            {% endif %}
+        </b></p>
+        </ul>
+        {% if user.is_authenticated and not user == listing.user %}
+        <p><h4><b>Watchlist</b></h4></p>
+        {% if listing_in_watchlist %}
+        Remove
+        {% else %}
+        Add
+        {% endif %}
+        {% endif %}
+
+        <p><h4><b>Current Price:</b> ${{ listing.starting_bid }}</h4></p>
+        <p>This Auction has received {{ number_of_bids }} bids</p>
+
+    </div>
+</div>
+<hr>
+<h2>Comments</h2>
+{% for comment in comments %}
+<div class="flex-container">
+    <h3>#{{ forloop.counter }}</h3>
+    <article>
+        <p>{{ comment.content }}</p>
+      <footer>
+        <p>Posted by: {{ comment.user.username }} in <time datetime="{{ listing.created_at|date:'Y-m-d\TH:i' }}">
+            {{ comment.created_at }}</time>
+        </p>
+      </footer>
+    </article>
+</div>
+
+{% empty %}
+<h3>There are no comments yet</h3>
+{% endfor %}
+<br>
+{% if user.is_authenticated %}
+    <div class="flex-container" id="add-comment">
+    <h2>Leave a comment</h2>
+        <form action="{% url 'add_comment' id=listing.id %}" method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Add Comment</button>
+        </form>
+    </div>
+{% endif %}
+{% endblock %}
