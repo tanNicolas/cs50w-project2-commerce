@@ -5,7 +5,9 @@
 {% endblock %}
 
 {% block body %}
-<h2>>Listing: {{ listing.title }}</h2>
+{% if listing.is_active %}
+<h2>>Listing: {{ listing.title }} <span class="badge badge-pill badge-info">Active Auction</h2>
+{% endif %}
 <div class="listing-div">
     <div class="image-container">
         {% if listing.url_image %}
@@ -15,64 +17,98 @@
         {% endif %}
     </div>
     <div class="info-container">
-        <p><h4><b>Description</h4></b></p>
+
+        <h4><b>Description</h4></b>
         <ul>
             <li>{{ listing.description }}</li>
             <li>Published in {{ listing.created_at }} by
-            {% if user.is_authentincated and user == request.user %}
-            [YOU]
-            {% else %}
-            [{{ listing.user }}]
-            {% endif %}
+                {% if user.is_authentincated and user == request.user %}
+                [YOU]
+                {% else %}
+                [{{ listing.user }}]
+                {% endif %}
             </li>
             {% if listing.category %}
             <li>Category: {{ listing.category }}</li>
             {% else %}
             <li>Category: No Category</li>
             {% endif %}
-        </b></p>
+            </b></p>
         </ul>
-        {% if user.is_authenticated and not user == listing.user %}
-        <p><h4><b>Watchlist</b></h4></p>
-        {% if listing_in_watchlist %}
-        Remove
+        <p>
+        <h4><b>Current Price:</b> ${{ listing.starting_bid }}</h4>
+        </p>
+        <h4><b>Watchlist</b></h4>
+        {% if user.is_authenticated %}
+        {% if user == listing.user %}
+        🚫<i>Since this Listing is yours you can't add it to your watchlist</i>
         {% else %}
-        Add
+        <form action="#" method="post">
+            {% csrf_token %}
+            {% if listing_in_watchlist %}
+            <button name="add-to-watchlist" type="submit" type="button" class="btn btn-danger">
+                Remove from watchlist
+            </button>
+            {% else %}
+            <button name="add-to-watchlist" type="submit" type="button" class="btn btn-success">
+                Add to watchlist
+            </button>
+            {% endif %}
+        </form>
         {% endif %}
         {% endif %}
-
-        <p><h4><b>Current Price:</b> ${{ listing.starting_bid }}</h4></p>
-        <p>This Auction has received {{ number_of_bids }} bids</p>
 
     </div>
 </div>
 <hr>
-<h2>Comments</h2>
-{% for comment in comments %}
-<div class="flex-container">
-    <h3>#{{ forloop.counter }}</h3>
-    <article>
-        <p>{{ comment.content }}</p>
-      <footer>
-        <p>Posted by: {{ comment.user.username }} in <time datetime="{{ listing.created_at|date:'Y-m-d\TH:i' }}">
-            {{ comment.created_at }}</time>
-        </p>
-      </footer>
-    </article>
-</div>
+<h2>Bids</h2>
+{% if not user.is_authenticated %}
+<h3>You have to be logged in in order to bid</h4>
+    {% endif %}
+    <div class="flex-container">
+        {% if not number_of_bids %}
+        <p>This Auction has not received bids yet.</p>
+        {% else %}
+        <p>This Auction has received {{ number_of_bids }} bids so far.</p>
+        {% endif %}
+        {% if user == listing.user %}
+        <p>🚫<i>You can't bid on your own Listing</i></p>
+        <form action="#" method="post">
+            {% csrf_token %}
+            <button name="close-listing" type="submit" type="button" class="btn btn-warning">
+                <b>Close Auction</b>
+            </button>
+        </form>
+        {% endif %}
+    </div>
+    <hr>
+    <h2>Comments</h2>
+    {% for comment in comments %}
+    <div class="flex-container">
+        <h3>#{{ forloop.counter }}</h3>
+        <article>
+            <p>{{ comment.content }}</p>
+            <footer>
+                <p>Posted by: {{ comment.user.username }} in <time
+                        datetime="{{ listing.created_at|date:'Y-m-d\TH:i' }}">
+                        {{ comment.created_at }}</time>
+                </p>
+            </footer>
+        </article>
+    </div>
 
-{% empty %}
-<h3>There are no comments yet</h3>
-{% endfor %}
-<br>
-{% if user.is_authenticated %}
+    {% empty %}
+    <h3>There are no comments yet</h3>
+    {% endfor %}
+    <br>
+    {% if user.is_authenticated %}
     <div class="flex-container" id="add-comment">
-    <h2>Leave a comment</h2>
+        <h2>Leave a comment</h2>
         <form action="{% url 'add_comment' id=listing.id %}" method="post">
             {% csrf_token %}
             {{ form.as_p }}
             <button type="submit" class="btn btn-primary">Add Comment</button>
         </form>
     </div>
-{% endif %}
-{% endblock %}
+    {% endif %}
+    {% endblock %}
