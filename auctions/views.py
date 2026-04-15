@@ -113,7 +113,14 @@ def listing_page(request: HttpRequest, id: int):
     comment_form = AddCommentForm()
     comments = Comment.objects.filter(listing=listing).order_by("created_at")
     all_bids = Bid.objects.filter(listing=listing)
-    listing_in_watchlist = Watchlist.objects.filter(user=request.user).filter(listing=listing)
+    if request.user.is_authenticated:
+        listing_in_watchlist = Watchlist.objects.filter(
+            user=request.user,
+        ).filter(
+            listing=listing,
+        )
+    else:
+        listing_in_watchlist = False
     return render(
         request,
         "auctions/listing-page.html",
@@ -123,7 +130,7 @@ def listing_page(request: HttpRequest, id: int):
             "comments": comments,
             "bids": all_bids,
             "number_of_bids": len(all_bids),
-            "listing_in_watchlist": listing_in_watchlist
+            "listing_in_watchlist": listing_in_watchlist,
         },
     )
 
