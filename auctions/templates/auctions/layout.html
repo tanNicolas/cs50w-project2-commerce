@@ -26,7 +26,14 @@
                     <a class="nav-link" href="{% url 'new_listing' %}">New Auction Listing</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href=#>Watchlist</a>
+                    <a class="nav-link" href="{% url 'watchlist' %}">Watchlist
+                <!-- To show a badged number of auctions in the user's watchlist -->
+                {% if watchlist_len %}
+                    <span class="badge badge-secondary">{{ watchlist_len }}</span></a>
+                {% else %}
+                    </a>
+                {% endif %}
+                <!-- ----------------------------------------------------------- -->
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href=#>Categories</a>
