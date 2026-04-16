@@ -27,8 +27,8 @@ class AddCommentForm(forms.ModelForm):
         model = Comment
         fields = ["content"]
         labels = {
-            "content": ""
-        }  # To not show the "content" label in the comment text input
+            "content": ""  # To not show the "content" label in the comment text input
+        }
 
 
 class BidForm(forms.ModelForm):
@@ -40,19 +40,6 @@ class BidForm(forms.ModelForm):
 
 def index(request: HttpRequest):
     listings = Listing.objects.filter(is_active=True).order_by("-created_at")
-
-    # Calculate current prices, highest bid if any, starting_bid otherwise
-    # current_prices = []
-    # for listing in listings:
-    #     bids = Bid.objects.filter(listing=listing)
-    #     if not bids:
-    #         current_prices.append(listing.starting_bid)
-    #         continue
-    #     highest_bid = bids.order_by("-bid_price").first()
-    #     assert highest_bid
-    #     current_prices.append(highest_bid.bid_price)
-    # print(current_prices)
-
     return render(
         request,
         "auctions/index.html",
@@ -135,14 +122,14 @@ def listing_page(request: HttpRequest, id: int):
     comment_form = AddCommentForm()
     comments = Comment.objects.filter(listing=listing).order_by("created_at")
     all_bids = Bid.objects.filter(listing=listing)
+
+    listing_in_watchlist = False
     if request.user.is_authenticated:
         listing_in_watchlist = Watchlist.objects.filter(
             user=request.user,
         ).filter(
             listing=listing,
         )
-    else:
-        listing_in_watchlist = False
 
     return render(
         request,
@@ -151,7 +138,6 @@ def listing_page(request: HttpRequest, id: int):
             "listing": listing,
             "form": comment_form,
             "comments": comments,
-            "bids": all_bids,
             "number_of_bids": len(all_bids),
             "listing_in_watchlist": listing_in_watchlist,
             "bid_form": BidForm(),
@@ -192,3 +178,40 @@ def watchlist(request: HttpRequest):
             "listings_in_watchlist": listings,
         },
     )
+
+
+@login_required(login_url="login")
+def close_auction(request: HttpRequest, id: int):
+    listing = Listing.objects.get(pk=id)
+    listing.is_active = False
+    listing.save()
+    return redirect("listing_page", id=id)
+
+
+@require_POST
+@login_required(login_url="login")
+def add_bid(request: HttpRequest, id: int):
+    bid_form = BidForm(request.POST)
+    if not bid_form.is_valid():
+        return HttpResponse(bid_form.errors.as_json())
+    bid_price = request.POST["bid_price"]
+    bid_price = float(bid_price)
+    assert type(bid_price) == float
+    listing = Listing.objects.get(pk=id)
+    if listing.winning_bid:
+        # Bid has to be greater than
+        if not bid_price > listing.starting_bid:
+            # Write message
+            return redirect("listing_page", id=id)
+    # If no bids then it has to be greater or equal than
+    if not bid_price >= listing.starting_bid:
+        # Write message
+        return redirect("listing_page", id=id)
+
+    inserted_bid = Bid.objects.create(
+        user=request.user, listing=listing, bid_price=bid_price
+    )
+    listing.winning_bid = inserted_bid
+    listing.save()
+    # Write message
+    return redirect("listing_page", id=id)
