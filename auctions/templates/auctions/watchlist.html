@@ -1,0 +1,18 @@
+{% extends "auctions/layout.html" %}
+
+{% block title %}
+    Watchlist
+{% endblock %}
+
+{% block body %}
+    <h2>Watchlist</h2>
+    <div class="flex-container">
+        <!-- <ul> -->
+        {% for l in listings_in_watchlist %}
+            <h5><a href="{% url 'listing_page' id=l.listing.id %}">{{ l.listing.title }}</a></h5>
+            {% empty %}
+            <h3>Your watchlist is empty</h3>
+            {% endfor %}
+        <!-- </ul> -->
+    </div>
+{% endblock %}

@@ -31,12 +31,34 @@ class AddCommentForm(forms.ModelForm):
         }  # To not show the "content" label in the comment text input
 
 
+class BidForm(forms.ModelForm):
+    class Meta:
+        model = Bid
+        fields = ["bid_price"]
+        labels = {"bid_price": "Bid"}
+
+
 def index(request: HttpRequest):
     listings = Listing.objects.filter(is_active=True).order_by("-created_at")
+
+    # Calculate current prices, highest bid if any, starting_bid otherwise
+    # current_prices = []
+    # for listing in listings:
+    #     bids = Bid.objects.filter(listing=listing)
+    #     if not bids:
+    #         current_prices.append(listing.starting_bid)
+    #         continue
+    #     highest_bid = bids.order_by("-bid_price").first()
+    #     assert highest_bid
+    #     current_prices.append(highest_bid.bid_price)
+    # print(current_prices)
+
     return render(
         request,
         "auctions/index.html",
-        {"listings": listings},
+        {
+            "listings": listings,
+        },
     )
 
 
@@ -121,6 +143,7 @@ def listing_page(request: HttpRequest, id: int):
         )
     else:
         listing_in_watchlist = False
+
     return render(
         request,
         "auctions/listing-page.html",
@@ -131,6 +154,7 @@ def listing_page(request: HttpRequest, id: int):
             "bids": all_bids,
             "number_of_bids": len(all_bids),
             "listing_in_watchlist": listing_in_watchlist,
+            "bid_form": BidForm(),
         },
     )
 
@@ -142,3 +166,29 @@ def add_comment(request: HttpRequest, id: int):
     content = request.POST.get("content")
     Comment.objects.create(listing=listing, user=request.user, content=content)
     return redirect("listing_page", id=id)
+
+
+@require_POST
+def add_to_watchlist(request: HttpRequest, id: int):
+    listing = Listing.objects.get(pk=id)
+    Watchlist.objects.create(listing=listing, user=request.user)
+    return redirect("listing_page", id=id)
+
+
+@require_POST
+def remove_from_watchlist(request: HttpRequest, id: int):
+    listing = Listing.objects.get(pk=id)
+    Watchlist.objects.filter(user=request.user, listing=listing).delete()
+    return redirect("listing_page", id=id)
+
+
+@login_required(login_url="login")
+def watchlist(request: HttpRequest):
+    listings = Watchlist.objects.filter(user=request.user)
+    return render(
+        request,
+        "auctions/watchlist.html",
+        {
+            "listings_in_watchlist": listings,
+        },
+    )
