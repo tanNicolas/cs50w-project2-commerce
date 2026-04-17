@@ -10,6 +10,8 @@ from django.contrib import messages
 
 from .models import User, Category, Listing, Comment, Bid, Watchlist
 
+from decimal import Decimal
+
 
 class NewListingForm(forms.ModelForm):
     class Meta:
@@ -199,13 +201,11 @@ def add_bid(request: HttpRequest, id: int):
     if not bid_form.is_valid():
         return HttpResponse(bid_form.errors.as_json())
     bid_price = request.POST["bid_price"]
-    bid_price = float(bid_price)
-    assert type(bid_price) == float
+    bid_price = Decimal(bid_price)
     listing = Listing.objects.get(pk=id)
     if listing.winning_bid:
-        # Bid has to be greater than
-        if not bid_price > listing.winning_bid.bid_price:
-            # Write message
+        # Bid has to be greater than the winning bid
+        if not (bid_price > listing.winning_bid.bid_price):
             messages.add_message(
                 request,
                 messages.ERROR,
@@ -215,8 +215,7 @@ def add_bid(request: HttpRequest, id: int):
             return redirect("listing_page", id=id)
     else:
         # If no bids then it has to be greater or equal than starting bid
-        if not bid_price >= listing.starting_bid:
-            # Write message
+        if not (bid_price >= listing.starting_bid):
             messages.add_message(
                 request,
                 messages.ERROR,
@@ -224,15 +223,14 @@ def add_bid(request: HttpRequest, id: int):
                       ${listing.starting_bid}",
             )
             return redirect("listing_page", id=id)
-    messages.add_message(
-        request,
-        messages.SUCCESS,
-        "Bid successfully placed! You are now leading the auction!",
-    )
     inserted_bid = Bid.objects.create(
         user=request.user, listing=listing, bid_price=bid_price
     )
     listing.winning_bid = inserted_bid
     listing.save()
-    # Write message
+    messages.add_message(
+        request,
+        messages.SUCCESS,
+        "Bid successfully placed! You are now leading the auction!",
+    )
     return redirect("listing_page", id=id)
