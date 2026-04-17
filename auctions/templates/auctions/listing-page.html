@@ -5,6 +5,17 @@
 {% endblock %}
 
 {% block body %}
+    {% if messages %}
+        {% for message in messages %}
+            {% if message.level == 40 %}
+                <div class="alert alert-danger" role="alert">
+            {% elif message.level == 25%}
+                <div class="alert alert-success" role="alert">
+                    {% endif %}
+                <b>{{ message }}</b>
+                </div>
+        {% endfor %}
+    {% endif %}
     {% if listing.is_active %}
         <h2>Listing: {{ listing.title }} <span class="badge badge-pill badge-info">Active Auction</h2>
     {% else %}
