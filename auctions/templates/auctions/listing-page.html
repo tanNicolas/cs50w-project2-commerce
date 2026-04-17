@@ -97,12 +97,10 @@
             <h3>You have to be logged in to bid or see bidding info.</h3></div>
         {% else %}
             {% if not listing.winning_bid %}
-                <p><label>This Auction has not received bids yet. If you want to bid it needs to be for at least
-                    {{ listing.starting_bid }} dollars.</label></p>
+                <p><label>This Auction has not received bids yet.</label></p>
             {% else %}
                 <p><label>This Auction has received {{ number_of_bids }} bid(s) so far. The current winner is
-                    {{ listing.winning_bid.user.username }}. If you want to bid it need to be for more than
-                    {{ listing.winning_bid.bid_price }} dollars.</label></p>
+                    {{ listing.winning_bid.user.username }}.</label></p>
             {% endif %}
             {% if user == listing.user %}
                 <p>🚫<i>You can't bid on your own Listing (a.k.a shill bidding).</i></p>
