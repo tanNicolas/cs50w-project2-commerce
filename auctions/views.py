@@ -6,6 +6,7 @@ from django.http import HttpResponse, HttpResponseRedirect, HttpRequest
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django import forms
+from django.contrib import messages
 
 from .models import User, Category, Listing, Comment, Bid, Watchlist
 
@@ -151,6 +152,9 @@ def add_comment(request: HttpRequest, id: int):
     listing = Listing.objects.get(pk=id)
     content = request.POST.get("content")
     Comment.objects.create(listing=listing, user=request.user, content=content)
+    messages.add_message(
+        request, messages.SUCCESS, "Your comment was successfully added"
+    )
     return redirect("listing_page", id=id)
 
 
@@ -200,14 +204,31 @@ def add_bid(request: HttpRequest, id: int):
     listing = Listing.objects.get(pk=id)
     if listing.winning_bid:
         # Bid has to be greater than
-        if not bid_price > listing.starting_bid:
+        if not bid_price > listing.winning_bid.bid_price:
             # Write message
+            messages.add_message(
+                request,
+                messages.ERROR,
+                f"As there are bids already placed yours have to be greater than \
+                    ${listing.winning_bid.bid_price}",
+            )
             return redirect("listing_page", id=id)
-    # If no bids then it has to be greater or equal than
-    if not bid_price >= listing.starting_bid:
-        # Write message
-        return redirect("listing_page", id=id)
-
+    else:
+        # If no bids then it has to be greater or equal than starting bid
+        if not bid_price >= listing.starting_bid:
+            # Write message
+            messages.add_message(
+                request,
+                messages.ERROR,
+                f"As there are no bids placed yours have to be greater or equal than\
+                      ${listing.starting_bid}",
+            )
+            return redirect("listing_page", id=id)
+    messages.add_message(
+        request,
+        messages.SUCCESS,
+        "Bid successfully placed! You are now leading the auction!",
+    )
     inserted_bid = Bid.objects.create(
         user=request.user, listing=listing, bid_price=bid_price
     )
