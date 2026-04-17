@@ -1,6 +1,15 @@
 {% extends "auctions/layout.html" %}
 {% load static %}
 {% block body %}
+{% if messages %}
+        {% for message in messages %}
+            {% if message.level == 25%}
+                <div class="alert alert-success" role="alert">
+                    <b>{{ message }}</b>
+                </div>
+            {% endif %}
+        {% endfor %}
+{% endif %}
     <h2>Active Listings</h2>
     {% for listing in listings %}
         <div class="listing-div">

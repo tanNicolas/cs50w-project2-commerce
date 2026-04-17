@@ -1,16 +1,16 @@
-from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
-from django.db import IntegrityError
-from django.http import HttpResponse, HttpResponseRedirect, HttpRequest
-from django.shortcuts import render, redirect
-from django.urls import reverse
+from decimal import Decimal
+
 from django import forms
 from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
+from django.shortcuts import redirect, render
+from django.urls import reverse
+from django.views.decorators.http import require_POST
 
-from .models import User, Category, Listing, Comment, Bid, Watchlist
-
-from decimal import Decimal
+from .models import Bid, Category, Comment, Listing, User, Watchlist
 
 
 class NewListingForm(forms.ModelForm):
@@ -54,7 +54,6 @@ def index(request: HttpRequest):
 
 def login_view(request: HttpRequest):
     if request.method == "POST":
-
         # Attempt to sign user in
         username = request.POST["username"]
         password = request.POST["password"]
@@ -117,6 +116,7 @@ def new_listing(request: HttpRequest):
         return render(request, "auctions/new-listing.html", {"form": form})
     # Add user manually
     Listing.objects.create(user=request.user, **form.cleaned_data)
+    messages.add_message(request, messages.SUCCESS, "Auction listed successfully")
     return HttpResponseRedirect(reverse("index"))
 
 
@@ -150,7 +150,7 @@ def listing_page(request: HttpRequest, id: int):
 
 @require_POST
 def add_comment(request: HttpRequest, id: int):
-    comment_form = AddCommentForm(request.POST)
+    # comment_form = AddCommentForm(request.POST)
     listing = Listing.objects.get(pk=id)
     content = request.POST.get("content")
     Comment.objects.create(listing=listing, user=request.user, content=content)
