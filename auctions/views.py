@@ -11,6 +11,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .models import Bid, Category, Comment, Listing, User, Watchlist
+from django.db.models import Count
 
 
 class NewListingForm(forms.ModelForm):
@@ -114,8 +115,14 @@ def new_listing(request: HttpRequest):
     form = NewListingForm(request.POST)
     if not form.is_valid():
         return render(request, "auctions/new-listing.html", {"form": form})
-    # Add user manually
-    Listing.objects.create(user=request.user, **form.cleaned_data)
+    added_listing = Listing.objects.create(user=request.user, **form.cleaned_data)
+    # Since category is optional, if it's not provided enforce a blank_category
+    if not added_listing.category:
+        blank_category = Category.objects.filter(name="No Category").first()
+        if not blank_category:
+            blank_category = Category.objects.create(name="No Category")
+        added_listing.category = blank_category
+        added_listing.save()
     messages.add_message(request, messages.SUCCESS, "Auction listed successfully")
     return HttpResponseRedirect(reverse("index"))
 
@@ -209,7 +216,7 @@ def add_bid(request: HttpRequest, id: int):
             messages.add_message(
                 request,
                 messages.ERROR,
-                f"As there are bids already placed yours have to be greater than \
+                f"As there are bids already placed yours have to be higher than \
                     ${listing.winning_bid.bid_price}",
             )
             return redirect("listing_page", id=id)
@@ -219,8 +226,8 @@ def add_bid(request: HttpRequest, id: int):
             messages.add_message(
                 request,
                 messages.ERROR,
-                f"As there are no bids placed yours have to be greater or equal than\
-                      ${listing.starting_bid}",
+                f"As there are no bids placed yours have to be equal or higher \
+                    than ${listing.starting_bid}",
             )
             return redirect("listing_page", id=id)
     inserted_bid = Bid.objects.create(
@@ -234,3 +241,11 @@ def add_bid(request: HttpRequest, id: int):
         "Bid successfully placed! You are now leading the auction!",
     )
     return redirect("listing_page", id=id)
+
+
+def categories(request: HttpRequest):
+    listings_by_categories = Listing.objects.values("category__name").annotate(
+        total=Count("id")
+    )
+    category_groups = {d["category__name"]: d["total"] for d in listings_by_categories}
+
