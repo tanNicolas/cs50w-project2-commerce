@@ -11,9 +11,9 @@
                 <div class="alert alert-danger" role="alert">
             {% elif message.level == 25%}
                 <div class="alert alert-success" role="alert">
-                    {% endif %}
-                <b>{{ message }}</b>
-                </div>
+            {% endif %}
+            <b>{{ message }}</b>
+            </div>
         {% endfor %}
     {% endif %}
     {% if listing.is_active %}
@@ -46,84 +46,84 @@
                 {% else %}
                     <li>Category: No Category</li>
                 {% endif %}
-    </ul>
-    <p>
-        <h3><b>
-            {% if listing.is_active %}
-                Current Price:
+            </ul>
+            <p>
+                <h3><b>
+                    {% if listing.is_active %}
+                        Current Price:
+                    {% else %}
+                        Closing Price:
+                    {% endif %}
+                    {% if listing.winning_bid %}
+                        ${{ listing.winning_bid.bid_price }}
+                    {% else %}
+                        ${{ listing.starting_bid }}
+                    {% endif %}
+                </b></h3>
+            </p>
+            <h3><b>Watchlist</b></h3>
+            {% if user.is_authenticated %}
+                {% if user == listing.user %}
+                    🚫<i>Since this Listing is yours you can't add it to your watchlist.</i>
+                {% else %}
+                    {% if listing_in_watchlist %}
+                        <form action="{% url 'remove_from_watchlist' id=listing.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" type="button" class="btn btn-danger">
+                                Remove from watchlist
+                            </button>
+                        </form>
+                    {% else %}
+                        <form action="{% url 'add_to_watchlist' id=listing.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" type="button" class="btn btn-success">
+                                Add to watchlist
+                            </button>
+                    {% endif %}
+                    </form>
+                {% endif %}
             {% else %}
-                Closing Price:
+                🚫<i>You have to be logged in to save auctions in your watchlist.</i>
             {% endif %}
-            {% if listing.winning_bid %}
-                ${{ listing.winning_bid.bid_price }}
-            {% else %}
-                ${{ listing.starting_bid }}
-            {% endif %}
-        </b></h3>
-    </p>
-    <h3><b>Watchlist</b></h3>
-    {% if user.is_authenticated %}
-        {% if user == listing.user %}
-            🚫<i>Since this Listing is yours you can't add it to your watchlist.</i>
-        {% else %}
-            {% if listing_in_watchlist %}
-                <form action="{% url 'remove_from_watchlist' id=listing.id %}" method="post">
-                    {% csrf_token %}
-                    <button type="submit" type="button" class="btn btn-danger">
-                        Remove from watchlist
-                    </button>
-                </form>
-            {% else %}
-                <form action="{% url 'add_to_watchlist' id=listing.id %}" method="post">
-                    {% csrf_token %}
-                    <button type="submit" type="button" class="btn btn-success">
-                        Add to watchlist
-                    </button>
-            {% endif %}
-            </form>
-        {% endif %}
-    {% else %}
-            🚫<i>You have to be logged in to save auctions in your watchlist.</i>
-    {% endif %}
 
-    </div>
+        </div>
     </div>
     <hr>
     <h2>Bidding</h2>
     <div class="flex-container">
-    {% if listing.is_active %}
-        {% if not user.is_authenticated %}
+        {% if listing.is_active %}
+            {% if not user.is_authenticated %}
         <!-- <div class="flex-container"> -->
-            <h3>You have to be logged in to bid or see bidding info.</h3></div>
-        {% else %}
-            {% if not listing.winning_bid %}
-                <p><label>This Auction has not received bids yet.</label></p>
+                <h3>You have to be logged in to bid or see bidding info.</h3></div>
             {% else %}
-                <p><label>This Auction has received {{ number_of_bids }} bid(s) so far. The current winner is
-                    {{ listing.winning_bid.user.username }}.</label></p>
+                {% if not listing.winning_bid %}
+                    <p><label>This Auction has not received bids yet.</label></p>
+                {% else %}
+                    <p><label>This Auction has received {{ number_of_bids }} bid(s) so far. The current winner is
+                        {{ listing.winning_bid.user.username }}.</label></p>
+                {% endif %}
+                {% if user == listing.user %}
+                    <p>🚫<i>You can't bid on your own Listing (a.k.a shill bidding).</i></p>
+                    <form action="{% url 'close_auction' id=listing.id %}" method="post">
+                        {% csrf_token %}
+                        <button name="close-listing" type="submit" type="button" class="btn btn-warning"
+                                onclick="return confirm('Are you sure? This can\'t be undone!')">
+                            <b>Close Auction</b>
+                        </button>
+                    </form>
+                {% else %}
+                    <form action="{% url 'add_bid' id=listing.id %}" method="post">
+                        {% csrf_token %}
+                        {{ bid_form.as_p }}
+                        <button name="place-bid" type="submit" type="button" class="btn btn-primary">
+                            Place Bid
+                        </button>
+                    </form>
+                {% endif %}
+                </div>
             {% endif %}
-            {% if user == listing.user %}
-                <p>🚫<i>You can't bid on your own Listing (a.k.a shill bidding).</i></p>
-                <form action="{% url 'close_auction' id=listing.id %}" method="post">
-                    {% csrf_token %}
-                    <button name="close-listing" type="submit" type="button" class="btn btn-warning"
-                            onclick="return confirm('Are you sure? This can\'t be undone!')">
-                        <b>Close Auction</b>
-                    </button>
-                </form>
-            {% else %}
-                <form action="{% url 'add_bid' id=listing.id %}" method="post">
-                    {% csrf_token %}
-                    {{ bid_form.as_p }}
-                    <button name="place-bid" type="submit" type="button" class="btn btn-primary">
-                        Place Bid
-                    </button>
-                </form>
-            {% endif %}
-        </div>
-        {% endif %}
 
-    {% else %}
+        {% else %}
         <!-- <div class="flex-container"> -->
             <h3>This Auction is closed.
                 {% if not listing.winning_bid %}
@@ -135,7 +135,7 @@
                     </h3>
                 {% endif %}
             </div>
-    {% endif %}
+        {% endif %}
     </div>
 
 
@@ -146,13 +146,13 @@
         <div class="flex-container">
             <label>#{{ forloop.counter }}</label>
             <!-- <article> -->
-                <p>{{ comment.content }}</p>
-                <footer>
-                    <p>Posted by: {{ comment.user.username }} in <time
-                        datetime="{{ listing.created_at|date:'Y-m-d\TH:i' }}">
-                        {{ comment.created_at }}</time>
-                    </p>
-                </footer>
+            <p>{{ comment.content }}</p>
+            <footer>
+                <p>Posted by: {{ comment.user.username }} in <time
+                    datetime="{{ listing.created_at|date:'Y-m-d\TH:i' }}">
+                    {{ comment.created_at }}</time>
+                </p>
+            </footer>
             <!-- </article> -->
         </div>
 

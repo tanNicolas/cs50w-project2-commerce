@@ -27,20 +27,18 @@
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'watchlist' %}">Watchlist
-                <!-- To show a badged number of auctions in the user's watchlist -->
-                {% if watchlist_len %}
-                    <span class="badge badge-secondary">{{ watchlist_len }}</span></a>
-                {% else %}
-                    </a>
-                {% endif %}
-                <!-- ----------------------------------------------------------- -->
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href=#>Categories</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{% url 'logout' %}">Log Out</a>
-                </li>
+                        {% if watchlist_len %}
+                            <span class="badge badge-secondary">{{ watchlist_len }}</span></a>
+                        {% else %}
+                            </a>
+                        {% endif %}
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href=#>Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'logout' %}">Log Out</a>
+                    </li>
             {% else %}
                 <li class="nav-item">
                     <a class="nav-link" href="{% url 'login' %}">Log In</a>

@@ -7,10 +7,10 @@
 {% block body %}
     <h2>+New Auction Listing</h2>
     <div class="flex-container">
-            <form id="listing-form" action="{% url 'new_listing' %}" method="post">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button type="submit" class="btn btn-primary">Publish Auction Listing</button>
-            </form>
+        <form id="listing-form" action="{% url 'new_listing' %}" method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Publish Auction Listing</button>
+        </form>
     </div>
 {% endblock %}

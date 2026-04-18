@@ -9,8 +9,8 @@
     <div class="flex-container">
         {% for l in listings_in_watchlist %}
             <h3><a href="{% url 'listing_page' id=l.listing.id %}">{{ l.listing.title }} ({{ l.listing.user.username }}'s)</a></h3>
-            {% empty %}
+        {% empty %}
             <h3>Your watchlist is empty</h3>
-            {% endfor %}
+        {% endfor %}
     </div>
 {% endblock %}
