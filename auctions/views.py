@@ -5,13 +5,13 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError
+from django.db.models import Count
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .models import Bid, Category, Comment, Listing, User, Watchlist
-from django.db.models import Count
 
 
 class NewListingForm(forms.ModelForm):
@@ -244,8 +244,29 @@ def add_bid(request: HttpRequest, id: int):
 
 
 def categories(request: HttpRequest):
-    listings_by_categories = Listing.objects.values("category__name").annotate(
-        total=Count("id")
+    listings_by_category = (
+        Listing.objects.values("category__id", "category__name")
+        .filter(is_active=True)
+        .annotate(total=Count("id"))
     )
-    category_groups = {d["category__name"]: d["total"] for d in listings_by_categories}
+    category_groups = [
+        {
+            "category_name": d["category__name"],
+            "total": d["total"],
+            "id": d["category__id"],
+        }
+        for d in listings_by_category
+    ]
+    category_groups.sort(key=lambda x: x["category_name"])
+    return render(request, "auctions/categories.html", {"categories": category_groups})
 
+
+def listings_in_category(request: HttpRequest, id: int):
+    category = Category.objects.get(pk=id)
+    print(category.name)
+    listings = Listing.objects.filter(category=category).filter(is_active=True)
+    return render(
+        request,
+        "auctions/index.html",
+        {"listings": listings, "category_name": category.name},
+    )

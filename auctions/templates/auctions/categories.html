@@ -1,13 +1,9 @@
-{% extends "auctions/layout.html" %}
-{% block title %}
-Categories
-{% endblock %}
-
+{% extends "auctions/layout.html" %} {% block title %} Categories {% endblock %}
 {% block body %}
-<h2>Categories</h2>
-{% for category in categories %}
-
-{% endfor %}
-
-
-{% endblock %}
+    <h2>Categories</h2>
+    <div class="flex-container">
+    {% for d in categories %}
+        <h3><a href="{% url 'listings_in_category' id=d.id %}">{{ d.category_name }} ({{ d.total }})</a></h3>
+        {% endfor %}
+    </div>
+    {% endblock %}
