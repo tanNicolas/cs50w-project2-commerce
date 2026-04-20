@@ -263,7 +263,6 @@ def categories(request: HttpRequest):
 
 def listings_in_category(request: HttpRequest, id: int):
     category = Category.objects.get(pk=id)
-    print(category.name)
     listings = Listing.objects.filter(category=category).filter(is_active=True)
     return render(
         request,
