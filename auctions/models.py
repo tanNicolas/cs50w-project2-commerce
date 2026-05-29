@@ -1,7 +1,6 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-
 TITLE_MAX_LEN = 64
 TEXT_MAX_LEN = 1000
 BID_MAX_DIGITS = 10
