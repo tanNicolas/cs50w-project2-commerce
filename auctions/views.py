@@ -110,21 +110,22 @@ def register(request: HttpRequest):
 
 @login_required(login_url="login")
 def new_listing(request: HttpRequest):
-    if request.method == "GET":
+    if request.method == "POST":
+        form = NewListingForm(request.POST)
+        if not form.is_valid():
+            return render(request, "auctions/new-listing.html", {"form": form})
+        added_listing = Listing.objects.create(user=request.user, **form.cleaned_data)
+        # Since category is optional, if it's not provided enforce a blank_category
+        if not added_listing.category:
+            blank_category = Category.objects.filter(name="No Category").first()
+            if not blank_category:
+                blank_category = Category.objects.create(name="No Category")
+            added_listing.category = blank_category
+            added_listing.save()
+        messages.add_message(request, messages.SUCCESS, "Auction listed successfully")
+        return HttpResponseRedirect(reverse("index"))
+    else:
         return render(request, "auctions/new-listing.html", {"form": NewListingForm()})
-    form = NewListingForm(request.POST)
-    if not form.is_valid():
-        return render(request, "auctions/new-listing.html", {"form": form})
-    added_listing = Listing.objects.create(user=request.user, **form.cleaned_data)
-    # Since category is optional, if it's not provided enforce a blank_category
-    if not added_listing.category:
-        blank_category = Category.objects.filter(name="No Category").first()
-        if not blank_category:
-            blank_category = Category.objects.create(name="No Category")
-        added_listing.category = blank_category
-        added_listing.save()
-    messages.add_message(request, messages.SUCCESS, "Auction listed successfully")
-    return HttpResponseRedirect(reverse("index"))
 
 
 def listing_page(request: HttpRequest, id: int):
