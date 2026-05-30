@@ -26,13 +26,11 @@
             </div>
             <div class="info-container">
                 <a href="{% url 'listing_page' id=listing.id %}">
-                    <h3>{{ listing.title }}
-                        {% if user.is_authenticated and listing.user == user %}
-                            [YOURS]</h3>
-                        {% else %}
-                            </h3>
-                        {% endif %}
-                    </a>
+                    {% if user.is_authenticated and listing.user == user %}
+                        <h3>{{ listing.title }}</a> (Your listing)</h3>
+                    {% else %}
+                        <h3>{{ listing.title }}</a></h3>
+                    {% endif %}
                     <p>{{ listing.description }}</p>
                     <p>
                         <strong>
