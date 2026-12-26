@@ -4,7 +4,7 @@ An eBay-like auction site built with Django and Bootstrap 4 as part of
 [CS50's Web Programming with Python and JavaScript](https://cs50.harvard.edu/web/).
 Users can post auction listings, place bids, comment on listings, and keep a
 watchlist of the auctions they care about.  
-You can visit a hosted version on AWS Lightsail [here](https://django-commerce.0h9rah8ctatb4.sa-east-1.cs.amazonlightsail.com/)
+You can visit a hosted version on AWS Lightsail [here](https://django-commerce.0h9rah8ctatb4.sa-east-1.cs.amazonlightsail.com/).
 
 > **Specification:** <https://cs50.harvard.edu/web/projects/2/commerce/>
 
@@ -69,7 +69,14 @@ A video is **required** by the course
 
 ## Usage
 
-Requires Python 3.12+. With `pip`:
+The project is a standard Django app. Clone it, install the dependencies and
+run the migrations:
+
+````bash
+# with uv
+uv sync
+uv run python manage.py migrate
+uv run
 
 ```bash
 python3 -m venv .venv
@@ -77,18 +84,19 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py runserver
-# then visit http://localhost:8000
-```
+````
 
 Or with Docker:
 
 ```bash
-docker build -t commerce .
-docker run -p 8000:8000 commerce
+docker build -t django-commerce .
+docker run -p 8000:8000 django-commerce
 ```
 
 `DJANGO_SECRET_KEY` is read from `.env` (the app falls back to `placeholder`).
 Create an admin account with `python manage.py createsuperuser`.
+
+Then visit <http://localhost:8000>.
 
 ## Specification checklist
 
