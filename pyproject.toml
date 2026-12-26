@@ -5,7 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "django>=6.1.4",
     "django-stubs>=6.1.4",
-    "dotenv>=0.9.9",
+    "python-dotenv>=1.2.5",
     "gunicorn>=27.0.1",
     "whitenoise>=6.12.0",
 ]
