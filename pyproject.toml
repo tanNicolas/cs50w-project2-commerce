@@ -1,0 +1,8 @@
+[project]
+name = "cs50w-project2-commerce"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=6.1.4",
+    "django-stubs>=6.1.4",
+]
