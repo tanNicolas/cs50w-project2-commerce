@@ -3,10 +3,11 @@
 An eBay-like auction site built with Django and Bootstrap 4 as part of
 [CS50's Web Programming with Python and JavaScript](https://cs50.harvard.edu/web/).
 Users can post auction listings, place bids, comment on listings, and keep a
-watchlist of the auctions they care about.  
-You can visit a hosted version on AWS Lightsail [here](https://django-commerce.0h9rah8ctatb4.sa-east-1.cs.amazonlightsail.com/).
+watchlist of the auctions they care about.
 
 > **Specification:** <https://cs50.harvard.edu/web/projects/2/commerce/>
+
+You can visit a hosted version on AWS Lightsail [here](https://django-commerce.0h9rah8ctatb4.sa-east-1.cs.amazonlightsail.com/).
 
 ## Demo
 
