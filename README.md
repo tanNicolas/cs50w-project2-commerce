@@ -1,4 +1,4 @@
-# CS50W Project 2 — Commerce
+# CS50W Project 2: Commerce
 
 An eBay-like auction site built with Django and Bootstrap 4 as part of
 [CS50's Web Programming with Python and JavaScript](https://cs50.harvard.edu/web/).
